@@ -1,5 +1,10 @@
 # Changelog
 
+## Version 2.12.1 (2026-12-17)
+
+### 🔧 Wartung
+- **Abhängigkeiten aktualisiert**: Die gebündelten Uppy-Pakete wurden auf die aktuellen Versionen angehoben (`@uppy/core` 6.4.0, `@uppy/dashboard` 6.0.4, `@uppy/image-editor` 5.0.2, `@uppy/locales` 5.3.3, `@uppy/webcam` 6.0.4). Bundles neu gebaut.
+
 ## Version 2.12.0 (2026-12-17)
 
 ### ✨ Features
