@@ -25,6 +25,75 @@ if (German && German.strings) {
     German.strings.help = 'Hilfe';
 }
 
+// UI strings of the custom widget itself (the inline file list, buttons and
+// counter). These are separate from the Uppy Dashboard locale (German/Dutch/
+// French/English above) which only localises the upload modal.
+const WIDGET_LOCALES = {
+    de: {
+        uploadFiles: 'Dateien hochladen',
+        clearList: 'Liste leeren',
+        close: 'Schließen',
+        fromMediapool: 'Aus Medienpool wählen',
+        confirmRemoveAll: 'Möchten Sie alle Dateien aus der Liste entfernen?',
+        maxReached: (n) => `Maximale Anzahl von ${n} Dateien bereits erreicht.`,
+        emptyState: 'Keine Dateien ausgewählt – Dateien hierher ziehen oder Buttons nutzen.',
+        remove: 'Löschen',
+        count: 'Anzahl',
+        metaSaveError: 'Fehler beim Speichern der Metadaten',
+        view: 'Ansehen',
+        download: 'Download',
+    },
+    en: {
+        uploadFiles: 'Upload files',
+        clearList: 'Clear list',
+        close: 'Close',
+        fromMediapool: 'Choose from media pool',
+        confirmRemoveAll: 'Remove all files from the list?',
+        maxReached: (n) => `Maximum of ${n} files already reached.`,
+        emptyState: 'No files selected – drag files here or use the buttons.',
+        remove: 'Delete',
+        count: 'Count',
+        metaSaveError: 'Error saving metadata',
+        view: 'View',
+        download: 'Download',
+    },
+    nl: {
+        uploadFiles: 'Bestanden uploaden',
+        clearList: 'Lijst wissen',
+        close: 'Sluiten',
+        fromMediapool: 'Kies uit mediabibliotheek',
+        confirmRemoveAll: 'Alle bestanden uit de lijst verwijderen?',
+        maxReached: (n) => `Maximum van ${n} bestanden al bereikt.`,
+        emptyState: 'Geen bestanden geselecteerd – sleep bestanden hierheen of gebruik de knoppen.',
+        remove: 'Verwijderen',
+        count: 'Aantal',
+        metaSaveError: 'Fout bij het opslaan van metadata',
+        view: 'Bekijken',
+        download: 'Downloaden',
+    },
+    fr: {
+        uploadFiles: 'Téléverser des fichiers',
+        clearList: 'Vider la liste',
+        close: 'Fermer',
+        fromMediapool: 'Choisir dans la médiathèque',
+        confirmRemoveAll: 'Supprimer tous les fichiers de la liste ?',
+        maxReached: (n) => `Nombre maximum de ${n} fichiers déjà atteint.`,
+        emptyState: 'Aucun fichier sélectionné – déposez des fichiers ici ou utilisez les boutons.',
+        remove: 'Supprimer',
+        count: 'Nombre',
+        metaSaveError: 'Erreur lors de l\'enregistrement des métadonnées',
+        view: 'Voir',
+        download: 'Télécharger',
+    },
+};
+
+// Resolve the widget UI strings for a configured locale by language prefix
+// ("de"/"nl"/"fr"); any other language falls back to English.
+function resolveWidgetStrings(locale) {
+    const lang = String(locale || '').toLowerCase().slice(0, 2);
+    return WIDGET_LOCALES[lang] || WIDGET_LOCALES.en;
+}
+
 export class UppyCustomWidget {
     constructor(inputElement, options = {}) {
         this.input = inputElement;
@@ -136,6 +205,10 @@ export class UppyCustomWidget {
         this.input.addEventListener('change', () => this.renderList());
     }
 
+    get widgetStrings() {
+        return resolveWidgetStrings(this.input.dataset.locale || this.input.dataset.lang || 'de-DE');
+    }
+
     getConfig() {
         const globalConfig = window.rex?.uppy_config || {};
         
@@ -169,8 +242,8 @@ export class UppyCustomWidget {
             enableFileLinks: this.input.dataset.enableFileLinks === 'true',
             fileAccessMode: this.input.dataset.fileAccessMode || 'download',
             fileAccessEndpoint: this.input.dataset.fileAccessEndpoint || '',
-            fileLinkViewLabel: this.input.dataset.linkViewLabel || 'Ansehen',
-            fileLinkDownloadLabel: this.input.dataset.linkDownloadLabel || 'Download',
+            fileLinkViewLabel: this.input.dataset.linkViewLabel || this.widgetStrings.view,
+            fileLinkDownloadLabel: this.input.dataset.linkDownloadLabel || this.widgetStrings.download,
             compact: this.input.dataset.compact === 'true',
             ...this.options
         };
@@ -223,7 +296,7 @@ export class UppyCustomWidget {
         const closeBtn = document.createElement('button');
         closeBtn.type = 'button';
         closeBtn.className = 'uppy-lightbox-close';
-        closeBtn.setAttribute('aria-label', 'Schließen');
+        closeBtn.setAttribute('aria-label', this.widgetStrings.close);
         closeBtn.innerHTML = '&times;';
 
         const caption = document.createElement('div');
@@ -314,7 +387,7 @@ export class UppyCustomWidget {
         this.addBtn.type = 'button';
         this.addBtn.className = this.compact ? 'uppy-btn uppy-btn-primary uppy-compact-trigger' : 'uppy-btn uppy-btn-primary';
         this.addBtn.innerHTML = this.getIcon(this.compact ? 'upload' : 'add');
-        this.addBtn.appendChild(document.createTextNode(' ' + (this.input.dataset.compactLabel || 'Dateien hochladen')));
+        this.addBtn.appendChild(document.createTextNode(' ' + (this.input.dataset.compactLabel || this.widgetStrings.uploadFiles)));
         this.addBtn.addEventListener('click', () => {
             if (this.uppy) {
                 this.uppy.getPlugin('Dashboard').openModal();
@@ -328,7 +401,7 @@ export class UppyCustomWidget {
                 this.mediapoolBtn = document.createElement('button');
                 this.mediapoolBtn.type = 'button';
                 this.mediapoolBtn.className = 'uppy-btn uppy-btn-secondary';
-                this.mediapoolBtn.innerHTML = '<i class="fa fa-folder-open"></i> Aus Medienpool wählen';
+                this.mediapoolBtn.innerHTML = '<i class="fa fa-folder-open"></i> ' + this.widgetStrings.fromMediapool;
                 this.mediapoolBtn.addEventListener('click', () => this.openMediapoolSelection());
                 this.buttonContainer.appendChild(this.mediapoolBtn);
             }
@@ -337,10 +410,10 @@ export class UppyCustomWidget {
             this.clearBtn = document.createElement('button');
             this.clearBtn.type = 'button';
             this.clearBtn.className = 'uppy-btn uppy-btn-danger';
-            this.clearBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg> Liste leeren';
+            this.clearBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg> ' + this.widgetStrings.clearList;
             this.clearBtn.style.display = 'none'; // Initial versteckt
             this.clearBtn.addEventListener('click', () => {
-                if (confirm('Möchten Sie alle Dateien aus der Liste entfernen?')) {
+                if (confirm(this.widgetStrings.confirmRemoveAll)) {
                     this.setFiles([]);
                 }
             });
@@ -404,7 +477,7 @@ export class UppyCustomWidget {
         const remainingSlots = maxFiles - currentFileCount;
         
         if (remainingSlots <= 0) {
-            alert(`Maximale Anzahl von ${maxFiles} Dateien bereits erreicht.`);
+            alert(this.widgetStrings.maxReached(maxFiles));
             return;
         }
         
@@ -442,7 +515,7 @@ export class UppyCustomWidget {
         if (files.length === 0 && this.uploadingFiles.size === 0) {
             const emptyState = document.createElement('li');
             emptyState.className = 'uppy-empty-state';
-            emptyState.innerHTML = '<i class="fa fa-cloud-upload" style="margin-right: 8px;"></i>Keine Dateien ausgewählt – Dateien hierher ziehen oder Buttons nutzen.';
+            emptyState.innerHTML = '<i class="fa fa-cloud-upload" style="margin-right: 8px;"></i>' + escapeHtml(this.widgetStrings.emptyState);
             this.listContainer.appendChild(emptyState);
             this.updateButtonVisibility();
             return;
@@ -513,7 +586,7 @@ export class UppyCustomWidget {
                 </div>
                 <div class="uppy-actions">
                     ${linkButtons}
-                    <button type="button" class="uppy-btn uppy-btn-danger" data-action="remove" title="Löschen">${this.getIcon('remove')}</button>
+                    <button type="button" class="uppy-btn uppy-btn-danger" data-action="remove" title="${escapeHtml(this.widgetStrings.remove)}">${this.getIcon('remove')}</button>
                     ${!config.uploadDir ? `<button type="button" class="uppy-btn" data-action="edit" title="Metadaten bearbeiten">${this.getIcon('edit')}</button>` : ''}
                     ${config.enableSorting ? `
                         <span style="width: 24px; display: inline-block;"></span>
@@ -564,11 +637,11 @@ export class UppyCustomWidget {
         // Dateianzahl anzeigen
         if (this.fileCountInfo) {
             if (isUnlimited) {
-                this.fileCountInfo.textContent = `Anzahl: ${currentFileCount}`;
+                this.fileCountInfo.textContent = `${this.widgetStrings.count}: ${currentFileCount}`;
                 this.fileCountInfo.style.color = '#fff'; // Weiß
                 this.fileCountInfo.style.fontWeight = 'normal';
             } else {
-                this.fileCountInfo.textContent = `Anzahl: ${currentFileCount}/${maxFiles}`;
+                this.fileCountInfo.textContent = `${this.widgetStrings.count}: ${currentFileCount}/${maxFiles}`;
                 if (isMaxReached) {
                     this.fileCountInfo.style.color = '#ff8c00'; // Orange
                     this.fileCountInfo.style.fontWeight = 'bold';
@@ -1233,7 +1306,7 @@ export class UppyCustomWidget {
             if (success) {
                 close();
             } else {
-                alert('Fehler beim Speichern der Metadaten');
+                alert(this.widgetStrings.metaSaveError);
             }
         });
         

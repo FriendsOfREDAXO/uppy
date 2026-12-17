@@ -3,7 +3,7 @@
 ## Version 2.12.0 (2026-12-17)
 
 ### ✨ Features
-- **Mehrsprachiges Upload-Widget**: Das Frontend-Widget unterstützt jetzt neben Deutsch auch **Niederländisch** und **Französisch** (`@uppy/locales`); alle übrigen Sprachen fallen auf Uppys **Englisch** zurück. Die Sprache wird per Präfix erkannt (`de` → Deutsch, `nl` → Niederländisch, `fr` → Französisch). Bundle neu gebaut.
+- **Mehrsprachiges Upload-Widget**: Sowohl das Uppy-Dashboard (Upload-Modal) als auch die **eigene Widget-Oberfläche** (Hochladen-Button, Dateizähler, Leerzustand, Dialoge/Tooltips) sind jetzt neben Deutsch auch in **Niederländisch** und **Französisch** verfügbar; alle übrigen Sprachen fallen auf **Englisch** zurück. Die Sprache wird per Präfix erkannt (`de` → Deutsch, `nl` → Niederländisch, `fr` → Französisch). Bundle neu gebaut.
 - **Locale im YForm-Feld**: Das `uppy_uploader`-Feld akzeptiert eine neue Option `locale`. Ohne Angabe nutzt das Feld automatisch die **aktuelle Frontend-Sprache** (`rex_clang`), sodass die Upload-Oberfläche der Seitensprache folgt. Explizit gesetzt lässt sich die Sprache z. B. an eine abweichende Inhaltssprache koppeln.
 
 ## Version 2.11.1 (2026-10-28)
