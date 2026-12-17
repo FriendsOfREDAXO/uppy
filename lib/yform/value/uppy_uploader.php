@@ -249,7 +249,7 @@ class rex_yform_value_uppy_uploader extends rex_yform_value_abstract
 
     public function getDescription(): string
     {
-        return 'uppy_uploader|name|label|[category_id]|[upload_folder]|[max_files]|[max_filesize]|[allowed_types]|[enable_webcam]|[enable_image_editor]|[allow_mediapool]|[show_file_access]|[file_access_mode]';
+        return 'uppy_uploader|name|label|[category_id]|[upload_folder]|[max_files]|[max_filesize]|[allowed_types]|[enable_webcam]|[enable_image_editor]|[allow_mediapool]|[show_file_access]|[file_access_mode]|[locale]';
     }
 
     public function getDefinitions(): array
@@ -275,6 +275,7 @@ class rex_yform_value_uppy_uploader extends rex_yform_value_abstract
                     'choices' => ['download' => 'Nur Download', 'both' => 'Ansehen + Download'],
                     'default' => 'download',
                 ],
+                'locale' => ['type' => 'text', 'label' => 'Sprache (optional, z. B. de/nl/fr - Standard: aktuelle Frontend-Sprache)', 'default' => ''],
             ],
             'description' => 'Uppy File Upload Widget',
             'db_type' => ['text'],

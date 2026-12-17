@@ -4,6 +4,8 @@ import Webcam from '@uppy/webcam';
 import XHRUpload from '@uppy/xhr-upload';
 import ImageEditor from '@uppy/image-editor';
 import German from '@uppy/locales/lib/de_DE';
+import Dutch from '@uppy/locales/lib/nl_NL';
+import French from '@uppy/locales/lib/fr_FR';
 import { ChunkUploader } from './chunk-uploader';
 
 /**
@@ -738,7 +740,16 @@ export class UppyCustomWidget {
                 maxNumberOfFiles: config.maxFiles,
                 allowedFileTypes: config.allowedTypes.length > 0 ? config.allowedTypes : null
             },
-            locale: config.locale === 'de-DE' ? German : undefined
+            locale: (() => {
+                // Map the configured locale to a bundled Uppy locale by language
+                // prefix ("de" -> German, "nl" -> Dutch, "fr" -> French). Any other
+                // language falls back to Uppy's built-in English locale.
+                const lang = String(config.locale || '').toLowerCase().slice(0, 2);
+                if ('de' === lang) return German;
+                if ('nl' === lang) return Dutch;
+                if ('fr' === lang) return French;
+                return undefined;
+            })()
         });
 
         // Uppy-Instanz am Element speichern
