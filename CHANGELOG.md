@@ -1,5 +1,14 @@
 # Changelog
 
+## Version 2.12.2 (2026-12-24)
+
+### 🐛 Bugfixes
+- **Info-Center-Widget ohne Inline-Script**: Die Zielkategorie wird jetzt über `assets/js/uppy-info-center.js` an das Upload-Feld übergeben. Mit einer Content-Security-Policy ohne `unsafe-inline` funktioniert die Kategoriewahl damit weiter.
+
+### ✨ Verbesserungen
+- **Info-Center-Widget für info_center 3**: Symbol und Beschreibung für die Widget-Übersicht unter „Anpassen“, Titel ohne Emoji, Styles als Datei statt Inline-Styles (eigenes Auswahlfeld, kein doppelter Hinweistext). Farben und Abstände folgen dem Info Center, auch in der dunklen Darstellung. Mit info_center 2 läuft das Widget unverändert.
+- **Übersetzungen**: Texte des Widgets auf Deutsch und Englisch.
+
 ## Version 2.12.1 (2026-12-17)
 
 ### 🔧 Wartung

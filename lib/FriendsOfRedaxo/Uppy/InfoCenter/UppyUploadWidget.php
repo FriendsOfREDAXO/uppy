@@ -6,7 +6,7 @@ use KLXM\InfoCenter\AbstractWidget;
 use rex;
 use rex_addon;
 use rex_config;
-use rex_escape;
+use rex_i18n;
 use rex_media_category_select;
 use rex_media_perm;
 use rex_url;
@@ -14,21 +14,28 @@ use rex_url;
 use function sprintf;
 
 /**
- * Info-Center-Widget für schnellen Uppy-Upload aus dem Dashboard.
+ * Info-Center-Widget für schnellen Uppy-Upload.
  *
- * Bindet das Custom-Widget des Uppy-AddOns inline ein und steuert
- * die Zielkategorie über ein Media-Category-Select.
+ * Bindet das Upload-Widget des Uppy-AddOns ein und steuert die Zielkategorie über ein Media-Category-Select.
+ * Das Widget bleibt im normalen DOM der Seite (nicht isoliert), weil das Uppy-Bundle und seine Styles dort
+ * arbeiten; info_center ab 3.0 gibt ihm Kopf und Abstände. Verhalten steckt in assets/js/uppy-info-center.js
+ * (kein Inline-Script, CSP-tauglich).
  */
 class UppyUploadWidget extends AbstractWidget
 {
-    /** @var bool */
     protected bool $supportsLazyLoading = false;
+
+    /** Symbol in info_center ab 3.0 */
+    protected string $icon = 'image';
+
+    protected string $description = '';
 
     public function __construct()
     {
         parent::__construct();
-        $this->title = '☁️ Uppy Upload';
-        $this->priority = 0.6; // direkt nach FilePond (0.5)
+        $this->title = rex_i18n::rawMsg('uppy_ic_title');
+        $this->description = rex_i18n::rawMsg('uppy_ic_description');
+        $this->priority = 0.6;
     }
 
     public function render(): string
@@ -38,7 +45,7 @@ class UppyUploadWidget extends AbstractWidget
         }
 
         if (!rex_addon::get('uppy')->isAvailable()) {
-            return $this->wrapContent('<p class="text-muted">Uppy AddOn nicht verfügbar</p>');
+            return $this->wrapContent('<p class="text-muted">' . rex_escape(rex_i18n::rawMsg('uppy_ic_unavailable')) . '</p>');
         }
 
         // Eindeutige IDs für mehrere Widget-Instanzen
@@ -50,20 +57,20 @@ class UppyUploadWidget extends AbstractWidget
         $catsSel->setId($categorySelectId);
         $catsSel->setName('category_id');
         $catsSel->setSize(1);
-        $catsSel->setAttribute('class', 'form-control');
-        $catsSel->setAttribute('data-live-search', 'true');
+        $catsSel->setAttribute('class', 'uppy-ic__select');
+        $catsSel->setAttribute('data-uppy-ic-category', $widgetId);
 
         $defaultCategory = (int) rex_config::get('uppy', 'category_id', 0);
-        $mediaPerm = rex::getUser() ? rex::getUser()->getComplexPerm('media') : null;
+        $user = rex::getUser();
+        $mediaPerm = $user ? $user->getComplexPerm('media') : null;
         if ($mediaPerm instanceof rex_media_perm && $mediaPerm->hasAll()) {
-            $catsSel->addOption('Root-Kategorie', '0');
+            $catsSel->addOption(rex_i18n::rawMsg('uppy_ic_root_category'), '0');
         }
         $catsSel->setSelected($defaultCategory);
 
         // Backend-Endpoint, damit Backend-Session-Cookies mitgesendet werden
         $apiEndpoint = \FriendsOfRedaxo\Uppy\Utils::controllerUrl(true, ['rex-api-call' => 'uppy_uploader']);
 
-        // Settings auslesen
         $maxFiles = (int) rex_config::get('uppy', 'max_files', 30);
         $maxFilesize = (int) rex_config::get('uppy', 'max_filesize', 200);
         $allowedTypes = (string) rex_config::get('uppy', 'allowed_types', '*');
@@ -74,13 +81,12 @@ class UppyUploadWidget extends AbstractWidget
         $uploadPageUrl = rex_url::backendPage('uppy/upload');
 
         $content = sprintf(
-            '<div class="uppy-info-center-widget">
-                <div class="form-group" style="margin-bottom:10px;">
-                    <label for="%1$s" class="control-label" style="margin-bottom:4px;">Kategorie</label>
+            '<div class="uppy-info-center-widget uppy-ic">
+                <div class="uppy-ic__field">
+                    <label for="%1$s" class="uppy-ic__label">%12$s</label>
                     %2$s
                 </div>
-
-                <div class="form-group">
+                <div class="uppy-ic__upload">
                     <input type="hidden"
                            name="uppy_files"
                            id="%3$s"
@@ -98,29 +104,10 @@ class UppyUploadWidget extends AbstractWidget
                            data-allow-mediapool="false"
                            value="">
                 </div>
-
-                <div style="margin-top:8px; display:flex; justify-content:space-between; align-items:center;">
-                    <small class="text-muted">
-                        <i class="rex-icon rex-icon-info"></i>
-                        Dateien hierher ziehen oder über den Button auswählen.
-                    </small>
-                    <a href="%11$s" class="btn btn-link btn-xs" title="Zur vollen Upload-Seite">
-                        <i class="rex-icon fa-solid fa-up-right-from-square"></i> Upload-Seite
-                    </a>
+                <div class="uppy-ic__foot">
+                    <a href="%11$s" class="uppy-ic__link">%13$s</a>
                 </div>
-            </div>
-
-            <script>
-            (function () {
-                var categorySelect = document.getElementById(%12$s);
-                var uppyInput = document.getElementById(%13$s);
-                if (categorySelect && uppyInput) {
-                    categorySelect.addEventListener("change", function () {
-                        uppyInput.dataset.categoryId = this.value;
-                    });
-                }
-            })();
-            </script>',
+            </div>',
             rex_escape($categorySelectId),
             $catsSel->get(),
             rex_escape($widgetId),
@@ -132,8 +119,8 @@ class UppyUploadWidget extends AbstractWidget
             $enableChunks,
             $chunkBytes,
             rex_escape($uploadPageUrl),
-            json_encode($categorySelectId),
-            json_encode($widgetId),
+            rex_escape(rex_i18n::rawMsg('uppy_ic_category')),
+            rex_escape(rex_i18n::rawMsg('uppy_ic_upload_page')),
         );
 
         return $this->wrapContent($content);
