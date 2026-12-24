@@ -104,3 +104,11 @@ uppy_ycom_auth_panel_intro = Optional: Set the frontend visibility applied to ev
 uppy_ycom_media_auth_defaults_enabled = Set YCom media permissions during upload
 uppy_ycom_media_auth_defaults_enabled_notice = Adds an optional panel to the upload page so authorised backend users (permission "uppy[ycom_media_auth]") can preset YCom media permissions for every file uploaded in the session. Requires the ycom/media_auth plugin.
 uppy_ycom_auth_reset = Reset session defaults
+
+# Info Center
+uppy_ic_title = Uppy Upload
+uppy_ic_description = Upload files directly to the media pool
+uppy_ic_unavailable = Uppy add-on not available
+uppy_ic_category = Category
+uppy_ic_root_category = Root category
+uppy_ic_upload_page = Upload page

@@ -331,6 +331,10 @@ if (rex::isBackend()
     && rex_addon::get('info_center')->isAvailable()
     && class_exists(\KLXM\InfoCenter\InfoCenter::class)
 ) {
+    // Styles und Verhalten des Widgets als Dateien (kein Inline-Script, CSP-tauglich)
+    rex_view::addCssFile($addon->getAssetsUrl('css/uppy-info-center.css?v=' . $addon->getVersion() . '.' . (int) @filemtime($addon->getPath('assets/css/uppy-info-center.css'))));
+    rex_view::addJsFile($addon->getAssetsUrl('js/uppy-info-center.js?v=' . $addon->getVersion() . '.' . (int) @filemtime($addon->getPath('assets/js/uppy-info-center.js'))));
+
     rex_extension::register('PACKAGES_INCLUDED', static function (): void {
         if (!class_exists(\KLXM\InfoCenter\InfoCenter::class)) {
             return;

@@ -1,0 +1,63 @@
+/* Uppy-Widget im Info Center: Abstände und Farben aus dem Info Center (--ic-*), ohne Inline-Styles */
+
+.uppy-ic {
+    --uppy-widget-bg: var(--ic-surface, #fff);
+    --uppy-widget-border: var(--ic-border, #dfe1e5);
+    --uppy-widget-text: var(--ic-text, #333);
+    --uppy-widget-text-muted: var(--ic-muted, #888);
+    --uppy-widget-text-secondary: var(--ic-muted, #666);
+    --uppy-widget-item-bg: var(--ic-surface-2, #f9f9f9);
+    --uppy-widget-item-border: var(--ic-border, #eee);
+    --uppy-widget-icon-bg: var(--ic-hover, #eee);
+    --uppy-widget-hover-bg: var(--ic-hover, rgba(0, 0, 0, .05));
+    --uppy-widget-radius: 6px;
+}
+
+.uppy-ic__field { margin: 0 0 10px; }
+
+.uppy-ic__label {
+    display: block;
+    margin: 0 0 4px;
+    color: var(--ic-muted, inherit);
+    font-size: 11.5px;
+    font-weight: 600;
+}
+
+.uppy-ic .uppy-ic__select {
+    display: block;
+    width: 100%;
+    height: 32px;
+    margin: 0;
+    padding: 4px 28px 4px 8px;
+    border: 1px solid var(--ic-border, #ccc);
+    border-radius: 6px;
+    background: var(--ic-surface, #fff) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2368727d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 8px center / 14px 14px;
+    color: var(--ic-text, inherit);
+    font: inherit;
+    font-size: 13px;
+    box-shadow: none;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.uppy-ic .uppy-ic__select:focus { outline: none; border-color: var(--ic-accent, #4b9ad9); box-shadow: var(--ic-focus, 0 0 0 3px rgba(75, 154, 217, .45)); }
+
+.uppy-ic__upload { margin: 0; }
+
+.uppy-ic__foot {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.uppy-ic__link {
+    flex: none;
+    color: var(--ic-link, inherit);
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.uppy-ic__link:hover { text-decoration: underline; }
